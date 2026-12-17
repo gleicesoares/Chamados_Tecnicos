@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<!-- Sistema de Chamados de Assistência Técnica · versão 2 (interface profissional) -->
+<html lang="pt-BR" data-modo="claro" data-paleta="indigo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chamados · Assistência Técnica</title>
+<style>
+/* ===================== 1. Tokens: modo claro (padrão) ===================== */
+:root{
+  --fundo:#f5f6fa; --superficie:#ffffff; --superficie-2:#f1f3f8;
+  --texto:#1b1f2a; --texto-2:#5f6678; --texto-3:#8a90a3; --borda:#e3e6ee;
+  --sombra:0 1px 2px rgba(16,24,40,.06);
+  --sucesso:#15803d; --perigo:#dc2626; --aviso:#b45309; --info:#0369a1; --neutro:#6b7280;
+  --primaria-suave:color-mix(in srgb, var(--primaria) 12%, transparent);
+  --raio:10px;
+}
+/* ===================== 2. Tokens: modo escuro ===================== */
+[data-modo="escuro"]{
+  --fundo:#0f1220; --superficie:#171b2c; --superficie-2:#1d2235;
+  --texto:#e7e9f3; --texto-2:#a3a9bd; --texto-3:#7d839a; --borda:#2a3047;
+  --sombra:0 1px 2px rgba(0,0,0,.4);
+  --sucesso:#4ade80; --perigo:#f87171; --aviso:#fbbf24; --info:#38bdf8; --neutro:#94a3b8;
+}
+/* ===================== 3. Paletas (a cor só aparece em ações e destaques) ===================== */
+[data-paleta="indigo"]{--primaria:#4f46e5;--primaria-forte:#4338ca;--secundaria:#7c3aed;--destaque:#0891b2}
+[data-paleta="indigo"][data-modo="escuro"]{--primaria:#818cf8;--primaria-forte:#a5b4fc;--secundaria:#c084fc;--destaque:#22d3ee}
+[data-paleta="sunset"]{--primaria:#ea580c;--primaria-forte:#c2410c;--secundaria:#db2777;--destaque:#f59e0b}
+[data-paleta="sunset"][data-modo="escuro"]{--primaria:#fb923c;--primaria-forte:#fdba74;--secundaria:#f472b6;--destaque:#fbbf24}
+[data-paleta="oceano"]{--primaria:#0284c7;--primaria-forte:#0369a1;--secundaria:#0d9488;--destaque:#0ea5e9}
+[data-paleta="oceano"][data-modo="escuro"]{--primaria:#38bdf8;--primaria-forte:#7dd3fc;--secundaria:#2dd4bf;--destaque:#7dd3fc}
+[data-paleta="floresta"]{--primaria:#059669;--primaria-forte:#047857;--secundaria:#65a30d;--destaque:#ca8a04}
+[data-paleta="floresta"][data-modo="escuro"]{--primaria:#34d399;--primaria-forte:#6ee7b7;--secundaria:#a3e635;--destaque:#facc15}
+
+/* ===================== 4. Base ===================== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;line-height:1.5;color:var(--texto);background:var(--fundo);transition:background-color .3s,color .3s}
+h1,h2{margin:0;line-height:1.3;letter-spacing:-.01em}
+h1{font-size:22px;font-weight:700}
+h2{font-size:15px;font-weight:600;margin-bottom:14px}
+a{color:var(--primaria);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--primaria);outline-offset:2px;border-radius:4px}
+.suave{color:var(--texto-2)}
+.pequeno{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ico-pequeno{width:14px;height:14px}
+
+/* ===================== 5. Telas de acesso (login e cadastro) ===================== */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.cartao-auth{width:100%;max-width:380px;background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:32px;box-shadow:var(--sombra)}
+.cabecalho-auth{text-align:center;margin-bottom:24px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--primaria);color:#fff;display:inline-grid;place-items:center;margin-bottom:12px}
+.cabecalho-auth p{margin:6px 0 0;color:var(--texto-2)}
+.rodape-auth{margin-top:20px;text-align:center;color:var(--texto-2);font-size:13px}
+
+/* ===================== 6. Layout do aplicativo (barra lateral + área principal) ===================== */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.barra-lateral{background:var(--superficie);border-right:1px solid var(--borda);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:4px 8px 20px}
+.marca .logo{width:32px;height:32px;margin:0;border-radius:8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--texto-2);font-weight:500}
+.nav a:hover{background:var(--superficie-2);color:var(--texto);text-decoration:none}
+.nav a.ativo{background:var(--primaria-suave);color:var(--primaria);font-weight:600}
+.rodape-lateral{margin-top:auto;border-top:1px solid var(--borda);padding-top:14px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primaria-suave);color:var(--primaria);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+.info-usuario{min-width:0;flex:1}
+.info-usuario .nome{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-usuario .perfil{font-size:12px;color:var(--texto-3);text-transform:capitalize}
+.area{min-width:0;display:flex;flex-direction:column}
+.conteudo{padding:28px 32px 56px;width:100%;max-width:1200px}
+.pagina-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.migalhas{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--texto-3);margin-bottom:8px}
+.migalhas a{color:var(--texto-2)}
+.linha-status{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+
+/* ===================== 7. Botões ===================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid transparent;font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{text-decoration:none}
+.btn-primario{background:var(--primaria);color:#fff}
+.btn-primario:hover{background:var(--primaria-forte);color:#fff}
+.btn-secundario{background:var(--superficie);border-color:var(--borda);color:var(--texto)}
+.btn-secundario:hover{background:var(--superficie-2);color:var(--texto)}
+.btn-texto{background:none;color:var(--texto-2);padding:0 8px}
+.btn-texto:hover{color:var(--texto);background:var(--superficie-2)}
+.btn-icone{width:34px;height:34px;padding:0;background:none;border:1px solid var(--borda);color:var(--texto-2);border-radius:8px}
+.btn-icone:hover{color:var(--texto);background:var(--superficie-2)}
+.btn-bloco{width:100%;height:40px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ===================== 8. Cartões ===================== */
+.cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px;margin-bottom:16px}
+.grade-2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grade-2{grid-template-columns:1fr}}
+
+/* ===================== 9. Formulários ===================== */
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.campo>label,.rotulo{font-size:13px;font-weight:600}
+.ajuda{font-size:12px;color:var(--texto-3)}
+input[type=text],input[type=password],select,textarea{width:100%;height:38px;padding:0 12px;border:1px solid var(--borda);border-radius:8px;background:var(--superficie);color:var(--texto);font:inherit;font-size:14px}
+textarea{height:auto;min-height:88px;padding:10px 12px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primaria);box-shadow:0 0 0 3px var(--primaria-suave)}
+.opcoes{display:flex;gap:8px;flex-wrap:wrap}
+.opcao{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--borda);border-radius:8px;cursor:pointer;font-weight:500;background:var(--superficie)}
+.opcao:has(input:checked){border-color:var(--primaria);background:var(--primaria-suave)}
+.opcao input{accent-color:var(--primaria)}
+.acoes-form{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.barra-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.busca{position:relative;flex:1;min-width:220px}
+.busca .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--texto-3);width:16px;height:16px}
+.busca input{padding-left:34px}
+.filtro-status{width:auto;min-width:170px}
+.barra-filtros form{display:contents}
+
+/* ===================== 10. Status e prioridade ===================== */
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.st-aberto{--c:var(--primaria)}
+.st-atendimento{--c:var(--destaque)}
+.st-resolvido{--c:var(--sucesso)}
+.st-fechado{--c:var(--neutro)}
+.prio{display:inline-flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
+.niveis{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.niveis i{width:3px;border-radius:1px;background:var(--borda)}
+.niveis i:nth-child(1){height:4px}
+.niveis i:nth-child(2){height:6px}
+.niveis i:nth-child(3){height:9px}
+.niveis i:nth-child(4){height:12px}
+.niveis i.on{background:var(--c)}
+.pr-baixa{--c:var(--info)}
+.pr-media{--c:var(--secundaria)}
+.pr-alta{--c:var(--aviso)}
+.pr-urgente{--c:var(--perigo)}
+
+/* ===================== 11. Tabela ===================== */
+.tabela-caixa{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);overflow:hidden}
+.tabela-rolagem{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--texto-3);text-transform:uppercase;letter-spacing:.04em;padding:11px 16px;background:var(--superficie-2);border-bottom:1px solid var(--borda);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--borda);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--superficie-2)}
+.titulo-chamado{font-weight:600;color:var(--texto)}
+.titulo-chamado:hover{color:var(--primaria)}
+.paginacao{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--borda);font-size:13px;color:var(--texto-2)}
+.paginacao .grupo{display:flex;gap:8px}
+.vazio{padding:48px 24px;text-align:center;color:var(--texto-2)}
+.vazio .ico{width:40px;height:40px;color:var(--texto-3);margin:0 auto 10px}
+
+/* ===================== 12. Detalhe: dados, histórico e ações ===================== */
+.dados{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 12px;margin:0}
+.dados dt{color:var(--texto-3);font-size:13px}
+.dados dd{margin:0}
+.descricao{margin:0;white-space:pre-wrap}
+.linha-tempo{list-style:none;margin:0;padding:0}
+.linha-tempo li{position:relative;padding:0 0 20px 22px;border-left:1px solid var(--borda);margin-left:5px}
+.linha-tempo li:last-child{border-left-color:transparent;padding-bottom:0}
+.linha-tempo li::before{content:"";position:absolute;left:-6px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--superficie);border:2px solid var(--primaria)}
+.tl-quando{font-size:12px;color:var(--texto-3)}
+.tl-acao{font-weight:600}
+.tl-obs{margin-top:6px;padding:8px 10px;background:var(--superficie-2);border-radius:8px;color:var(--texto-2);font-size:13px}
+.bloco-acao{padding-top:14px;margin-top:14px;border-top:1px solid var(--borda)}
+.bloco-acao:first-of-type{padding-top:0;margin-top:0;border-top:none}
+.fechado-info{display:flex;align-items:center;gap:8px;color:var(--texto-2)}
+
+/* ===================== 13. Painel ===================== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px 20px}
+.kpi-rotulo{display:flex;align-items:center;gap:8px;color:var(--texto-2);font-size:13px;font-weight:500}
+.kpi-valor{font-size:30px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.distribuicao{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;align-items:center;gap:14px;margin-bottom:14px}
+.trilho{height:8px;background:var(--superficie-2);border-radius:999px;overflow:hidden}
+.barra{height:100%;background:var(--c);border-radius:999px;min-width:4px}
+.distribuicao .valor{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.distribuicao{grid-template-columns:110px minmax(0,1fr) 36px}}
+
+/* ===================== 14. Notificações (toasts) ===================== */
+#toasts{position:fixed;top:18px;right:18px;display:flex;flex-direction:column;gap:10px;z-index:60;pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:10px;min-width:260px;max-width:380px;padding:12px 14px;background:var(--superficie);border:1px solid var(--borda);border-left:3px solid var(--c);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);font-size:14px;color:var(--texto);animation:entrar .25s ease}
+.toast .ico{color:var(--c)}
+.toast.sucesso{--c:var(--sucesso)}
+.toast.erro{--c:var(--perigo)}
+.toast.aviso{--c:var(--aviso)}
+@keyframes entrar{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ===================== 15. Controles de tema (canto inferior direito) ===================== */
+.tema{position:fixed;right:18px;bottom:18px;display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--superficie);border:1px solid var(--borda);border-radius:999px;box-shadow:var(--sombra);z-index:50}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid var(--superficie);background:var(--c);cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--borda)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--texto)}
+.swatch[data-p="indigo"]{--c:#4f46e5}
+.swatch[data-p="sunset"]{--c:#ea580c}
+.swatch[data-p="oceano"]{--c:#0284c7}
+.swatch[data-p="floresta"]{--c:#059669}
+.separador{width:1px;height:18px;background:var(--borda)}
+
+/* ===================== 16. Responsividade ===================== */
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  .barra-lateral{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-right:none;border-bottom:1px solid var(--borda)}
+  .marca{padding:0}
+  .nav{flex-direction:row;flex-wrap:wrap}
+  .rodape-lateral{margin:0 0 0 auto;border:none;padding:0}
+  .info-usuario{display:none}
+  .conteudo{padding:20px 16px 90px}
+}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<!-- Controles de tema fixos no canto: modo claro/escuro e cor -->
+<div class="tema" role="group" aria-label="Aparência">
+  <button type="button" id="btn-modo" class="btn-icone" aria-label="Alternar modo claro e escuro"></button>
+  <span class="separador"></span>
+  <button type="button" class="swatch" data-p="indigo" aria-label="Paleta índigo" aria-pressed="false" title="Índigo"></button>
+  <button type="button" class="swatch" data-p="sunset" aria-label="Paleta laranja e rosa" aria-pressed="false" title="Laranja e rosa"></button>
+  <button type="button" class="swatch" data-p="oceano" aria-label="Paleta azul oceano" aria-pressed="false" title="Azul oceano"></button>
+  <button type="button" class="swatch" data-p="floresta" aria-label="Paleta verde floresta" aria-pressed="false" title="Verde floresta"></button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Constantes ---------- */
+  const STATUS = ["Aberto", "Em atendimento", "Resolvido", "Fechado"];
+  const PRIORIDADES = ["Baixa", "Média", "Alta", "Urgente"];
+  const NIVEL = { "Baixa": 1, "Média": 2, "Alta": 3, "Urgente": 4 };   // quantas barras acender
+  const CLASSE = { "Aberto": "aberto", "Em atendimento": "atendimento", "Resolvido": "resolvido", "Fechado": "fechado",
+                   "Baixa": "baixa", "Média": "media", "Alta": "alta", "Urgente": "urgente" };
+  const POR_PAGINA = 10;
+  const PERFIS = { solicitante: "Solicitante", tecnico: "Técnico" };  // nomes exibidos para cada perfil
+  const PALETAS = ["indigo", "sunset", "oceano", "floresta"];
+  const CH_BANCO = "chamados-app-v1";
+  const CH_SESSAO = "chamados-sessao";
+  const CH_MODO = "chamados-modo";
+  const CH_PALETA = "chamados-paleta";
+
+  /* ---------- Ícones (traço, padrão uniforme) ---------- */
+  const ICONES = {
+    ticket: '<path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 0 0-6V6H3z"/><line x1="9" y1="6" x2="9" y2="18"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    chevron: '<polyline points="9 18 15 12 9 6"/>',
+    check: '<circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
+  };
+  // Monta o SVG de um ícone pelo nome.
+  function ico(nome, extra) {
+    return '<svg class="ico ' + (extra || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONES[nome] + "</svg>";
+  }
+
+  /* ---------- Utilidades ---------- */
+  // Escapa o texto para nunca ser interpretado como HTML.
+  function esc(texto) {
+    return String(texto == null ? "" : texto).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // Data no formato brasileiro: 16/12/2026 às 14:30.
+  function formatarData(iso) {
+    const d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); };
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " às " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function agoraIso() { return new Date().toISOString(); }
+  function classe(texto) { return CLASSE[texto] || "neutro"; }
+  // Iniciais do nome para o avatar.
+  function iniciais(nome) {
+    return nome.split(" ").filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join("").toUpperCase();
+  }
+  function gerarSal() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  // Hash SHA-256 de sal + senha: a senha nunca fica em texto puro.
+  async function hashSenha(senha, sal) {
+    const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sal + senha));
+    return Array.from(new Uint8Array(buffer), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  /* ---------- Componentes visuais reutilizáveis ---------- */
+  function badgeStatus(s) { return '<span class="status"><span class="dot st-' + classe(s) + '"></span>' + esc(s) + "</span>"; }
+  function badgePrioridade(p) {
+    const n = NIVEL[p] || 1;
+    const barras = [1, 2, 3, 4].map(function (i) { return "<i" + (i <= n ? ' class="on"' : "") + "></i>"; }).join("");
+    return '<span class="prio pr-' + classe(p) + '"><span class="niveis" aria-hidden="true">' + barras + "</span>" + esc(p) + "</span>";
+  }
+
+  /* ---------- Banco de dados (localStorage) ---------- */
+  let banco = null;
+  function lerBanco() { try { return JSON.parse(localStorage.getItem(CH_BANCO)); } catch (e) { return null; } }
+  function salvar() { localStorage.setItem(CH_BANCO, JSON.stringify(banco)); }
+  function buscarUsuario(id) { return banco.usuarios.find(function (u) { return u.id === id; }) || null; }
+  function buscarChamado(id) { return banco.chamados.find(function (c) { return c.id === id; }) || null; }
+  function registrar(chamado, usuarioId, acao, observacao) {
+    chamado.historico.push({ dataHora: agoraIso(), usuarioId: usuarioId, acao: acao, observacao: observacao || null });
+    chamado.atualizadoEm = agoraIso();
+  }
+  function criarChamado(solicitanteId, titulo, descricao, prioridade) {
+    const agora = agoraIso();
+    const chamado = { id: banco.proximoChamado++, titulo: titulo, descricao: descricao, prioridade: prioridade,
+      status: "Aberto", solicitanteId: solicitanteId, responsavelId: null, criadoEm: agora, atualizadoEm: agora, historico: [] };
+    banco.chamados.push(chamado);
+    registrar(chamado, solicitanteId, "Chamado aberto");
+    return chamado;
+  }
+  // Primeira execução: cria usuários e chamados de exemplo com senhas em hash.
+  async function iniciarBanco() {
+    banco = lerBanco();
+    if (banco) return;
+    banco = { usuarios: [], chamados: [], proximoUsuario: 1, proximoChamado: 1 };
+    const exemplos = [
+      ["Ana Solicitante", "ana", "ana123", "solicitante"],
+      ["Bruno Solicitante", "bruno", "bruno123", "solicitante"],
+      ["Carla Técnica", "carla", "carla123", "tecnico"],
+      ["Diego Técnico", "diego", "diego123", "tecnico"]
+    ];
+    for (const [nome, usuario, senha, perfil] of exemplos) {
+      const sal = gerarSal();
+      banco.usuarios.push({ id: banco.proximoUsuario++, nome: nome, usuario: usuario, sal: sal, senhaHash: await hashSenha(senha, sal), perfil: perfil });
+    }
+    const ana = banco.usuarios[0].id, bruno = banco.usuarios[1].id;
+    criarChamado(ana, "Impressora offline", "A impressora do 2º andar aparece como offline no computador.", "Alta");
+    criarChamado(bruno, "Sem acesso à rede", "Não consigo abrir nenhum site desde o início do expediente.", "Urgente");
+    criarChamado(ana, "Troca de mouse", "O mouse está falhando e os cliques não respondem sempre.", "Baixa");
+    criarChamado(bruno, "Instalar planilhas", "Preciso do programa de planilhas para o relatório mensal.", "Média");
+    salvar();
+  }
+
+  /* ---------- Sessão e tema ---------- */
+  function usuarioAtual() {
+    const id = Number(localStorage.getItem(CH_SESSAO));
+    return id ? buscarUsuario(id) : null;
+  }
+  function lerPreferencia(chave, validos, padrao) {
+    try { const v = localStorage.getItem(chave); if (validos.includes(v)) return v; } catch (e) { /* sem armazenamento */ }
+    return padrao;
+  }
+  function aplicarTema(modo, paleta) {
+    const html = document.documentElement;
+    html.dataset.modo = modo;
+    html.dataset.paleta = paleta;
+    const botao = document.getElementById("btn-modo");
+    botao.innerHTML = ico(modo === "escuro" ? "sun" : "moon");
+    botao.title = modo === "escuro" ? "Usar modo claro" : "Usar modo escuro";
+    document.querySelectorAll(".swatch").forEach(function (s) {
+      s.setAttribute("aria-pressed", String(s.dataset.p === paleta));
+    });
+  }
+
+  /* ---------- Notificações ---------- */
+  // Mostra uma mensagem temporária no canto superior direito.
+  function notificar(texto, tipo) {
+    const icone = tipo === "sucesso" ? "check" : tipo === "erro" ? "alert" : "info";
+    const el = document.createElement("div");
+    el.className = "toast " + tipo;
+    el.innerHTML = ico(icone) + "<span>" + esc(texto) + "</span>";
+    document.getElementById("toasts").appendChild(el);
+    setTimeout(function () { el.remove(); }, 4200);
+  }
+
+  /* ---------- Navegação ---------- */
+  function ir(hash) {
+    if (location.hash === hash) render(); else location.hash = hash;
+  }
+
+  /* ---------- Layouts ---------- */
+  // Layout das telas de acesso (sem menu).
+  function layoutAuth(corpo) {
+    return '<div class="auth"><div class="cartao-auth"><div class="cabecalho-auth"><div class="logo">' + ico("ticket") + "</div>" +
+      "<h1>Chamados</h1><p>Assistência técnica</p></div>" + corpo + "</div></div>";
+  }
+  // Layout do sistema: barra lateral com navegação e área principal.
+  function layoutApp(usuario, ativo, corpo) {
+    const itens = [
+      { chave: "chamados", href: "#/chamados", icone: "list", rotulo: "Chamados" },
+      { chave: "novo", href: "#/chamados/novo", icone: "plus", rotulo: "Novo chamado", so: "solicitante" },
+      { chave: "painel", href: "#/painel", icone: "chart", rotulo: "Painel" },
+      { chave: "usuarios", href: "#/usuarios", icone: "users", rotulo: "Usuários", so: "tecnico" }
+    ];
+    const nav = itens.filter(function (i) { return !i.so || i.so === usuario.perfil; }).map(function (i) {
+      return '<a href="' + i.href + '"' + (i.chave === ativo ? ' class="ativo" aria-current="page"' : "") + ">" + ico(i.icone) + esc(i.rotulo) + "</a>";
+    }).join("");
+    return '<div class="app"><aside class="barra-lateral">' +
+      '<div class="marca"><span class="logo">' + ico("ticket") + "</span>Chamados</div>" +
+      '<nav class="nav" aria-label="Principal">' + nav + "</nav>" +
+      '<div class="rodape-lateral"><div class="avatar">' + esc(iniciais(usuario.nome)) + '</div>' +
+      '<div class="info-usuario"><div class="nome">' + esc(usuario.nome) + '</div><div class="perfil">' + esc(usuario.perfil) + "</div></div>" +
+      '<form data-acao="sair" style="margin:0"><button type="submit" class="btn btn-icone" title="Sair" aria-label="Sair">' + ico("logout") + "</button></form>" +
+      "</div></aside>" +
+      '<div class="area"><main class="conteudo">' + corpo + "</main></div></div>";
+  }
+
+  /* ---------- Telas ---------- */
+  function telaLogin() {
+    return '<form class="formulario" data-acao="login">' +
+      '<div class="campo"><label for="usuario">Usuário</label><input id="usuario" type="text" name="usuario" required autofocus autocomplete="username"></div>' +
+      '<div class="campo"><label for="senha">Senha</label><input id="senha" type="password" name="senha" required autocomplete="current-password"></div>' +
+      '<button type="submit" class="btn btn-primario btn-bloco">Entrar</button></form>' +
+      '<p class="rodape-auth">Não tem conta? <a href="#/cadastro">Criar conta de solicitante</a></p>';
+  }
+  function telaCadastro() {
+    return '<form class="formulario" data-acao="cadastro">' +
+      '<div class="campo"><label for="nome">Nome completo</label><input id="nome" type="text" name="nome" required></div>' +
+      '<div class="campo"><label for="usuario">Usuário</label><input id="usuario" type="text" name="usuario" required autocomplete="username"></div>' +
+      '<div class="campo"><label for="senha">Senha</label><input id="senha" type="password" name="senha" required minlength="6" autocomplete="new-password">' +
+      '<span class="ajuda">Mínimo de 6 caracteres.</span></div>' +
+      '<button type="submit" class="btn btn-primario btn-bloco">Criar conta</button></form>' +
+      '<p class="rodape-auth">Já tem conta? <a href="#/login">Entrar</a></p>';
+  }
+
+  // Lista em tabela, com filtros e paginação.
+  function telaLista(usuario, query) {
+    const status = query.get("status") || "";
+    const termo = (query.get("busca") || "").trim().toLowerCase();
+    let itens = banco.chamados.slice().sort(function (a, b) { return b.id - a.id; });
+    if (usuario.perfil === "solicitante") itens = itens.filter(function (c) { return c.solicitanteId === usuario.id; });
+    if (STATUS.includes(status)) itens = itens.filter(function (c) { return c.status === status; });
+    if (termo) itens = itens.filter(function (c) { return (c.titulo + " " + c.descricao).toLowerCase().includes(termo); });
+
+    const totalPaginas = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+    const pagina = Math.min(Math.max(1, Number(query.get("pagina")) || 1), totalPaginas);
+    const fatia = itens.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+
+    // Monta o link de paginação mantendo os filtros atuais.
+    function linkPagina(n) {
+      const p = new URLSearchParams();
+      if (status) p.set("status", status);
+      if (termo) p.set("busca", query.get("busca"));
+      if (n > 1) p.set("pagina", n);
+      const q = p.toString();
+      return "#/chamados" + (q ? "?" + q : "");
+    }
+
+    let html = '<div class="pagina-cab"><div><h1>Chamados</h1><p class="suave" style="margin:4px 0 0">' +
+      itens.length + " chamado(s) " + (itens.length === 1 ? "encontrado" : "encontrados") + "</p></div>";
+    if (usuario.perfil === "solicitante") html += '<a class="btn btn-primario" href="#/chamados/novo">' + ico("plus", "ico-pequeno") + "Novo chamado</a>";
+    html += "</div>";
+
+    html += '<form class="barra-filtros" data-acao="filtrar">' +
+      '<label class="busca" style="margin:0">' + ico("search") + '<input type="text" name="busca" value="' + esc(query.get("busca") || "") +
+      '" placeholder="Buscar por título ou descrição" aria-label="Buscar"></label>' +
+      '<select name="status" class="filtro-status" aria-label="Filtrar por status"><option value="">Todos os status</option>' +
+      STATUS.map(function (s) { return '<option value="' + s + '"' + (s === status ? " selected" : "") + ">" + s + "</option>"; }).join("") +
+      '</select><button type="submit" class="btn btn-secundario">Filtrar</button>' +
+      (status || termo ? '<a class="btn btn-texto" href="#/chamados">Limpar</a>' : "") + "</form>";
+
+    if (fatia.length === 0) {
+      return html + '<div class="tabela-caixa vazio">' + ico("inbox") + "<div><strong>Nenhum chamado encontrado</strong></div>" +
+        '<div class="suave pequeno">Ajuste os filtros ou tente outra busca.</div></div>';
+    }
+
+    html += '<div class="tabela-caixa"><div class="tabela-rolagem"><table><thead><tr>' +
+      "<th>Nº</th><th>Título</th><th>Status</th><th>Prioridade</th><th>Solicitante</th><th>Responsável</th><th>Aberto em</th>" +
+      "</tr></thead><tbody>" + fatia.map(function (c) {
+        const responsavel = c.responsavelId ? buscarUsuario(c.responsavelId).nome : '<span class="suave">Não atribuído</span>';
+        return '<tr><td class="num suave">#' + c.id + '</td><td><a class="titulo-chamado" href="#/chamados/' + c.id + '">' + esc(c.titulo) + "</a></td>" +
+          "<td>" + badgeStatus(c.status) + "</td><td>" + badgePrioridade(c.prioridade) + "</td>" +
+          "<td>" + esc(buscarUsuario(c.solicitanteId).nome) + "</td><td>" + responsavel + '</td><td class="num suave">' + formatarData(c.criadoEm) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<div class="paginacao"><span>Página ' + pagina + " de " + totalPaginas + '</span><div class="grupo">' +
+      (pagina > 1 ? '<a class="btn btn-secundario" href="' + linkPagina(pagina - 1) + '">Anterior</a>' : "") +
+      (pagina < totalPaginas ? '<a class="btn btn-secundario" href="' + linkPagina(pagina + 1) + '">Próxima</a>' : "") +
+      "</div></div></div>";
+    return html;
+  }
+
+  function telaNovo() {
+    return '<div class="migalhas"><a href="#/chamados">Chamados</a>' + ico("chevron", "ico-pequeno") + "<span>Novo chamado</span></div>" +
+      '<div class="pagina-cab"><h1>Novo chamado</h1></div>' +
+      '<section class="cartao" style="max-width:680px"><form class="formulario" data-acao="novo">' +
+      '<div class="campo"><label for="titulo">Título</label><input id="titulo" type="text" name="titulo" required maxlength="120" placeholder="Ex.: Impressora não imprime"></div>' +
+      '<div class="campo"><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" rows="5" required placeholder="Explique o problema com o máximo de detalhes"></textarea></div>' +
+      '<div class="campo"><span class="rotulo">Prioridade</span><div class="opcoes">' +
+      PRIORIDADES.map(function (p, i) {
+        return '<label class="opcao"><input type="radio" name="prioridade" value="' + p + '" required' + (i === 0 ? "" : "") + "> " + badgePrioridade(p) + "</label>";
+      }).join("") + '</div></div>' +
+      '<div class="acoes-form"><a class="btn btn-secundario" href="#/chamados">Cancelar</a><button type="submit" class="btn btn-primario">Abrir chamado</button></div>' +
+      "</form></section>";
+  }
+
+  function telaDetalhe(usuario, id) {
+    const c = buscarChamado(id);
+    if (!c || (usuario.perfil === "solicitante" && c.solicitanteId !== usuario.id)) return telaErro(404);
+
+    const posicao = STATUS.indexOf(c.status);
+    const proximo = posicao < STATUS.length - 1 ? STATUS[posicao + 1] : null;
+    const tecnicos = banco.usuarios.filter(function (u) { return u.perfil === "tecnico"; });
+    const responsavel = c.responsavelId ? esc(buscarUsuario(c.responsavelId).nome) : '<span class="suave">Não atribuído</span>';
+
+    let html = '<div class="migalhas"><a href="#/chamados">Chamados</a>' + ico("chevron", "ico-pequeno") + "<span>#" + c.id + "</span></div>" +
+      '<div class="pagina-cab"><div><h1>' + esc(c.titulo) + '</h1><div class="linha-status">' + badgeStatus(c.status) + badgePrioridade(c.prioridade) + "</div></div></div>";
+
+    html += '<div class="grade-2"><div>';
+    html += '<section class="cartao"><h2>Descrição</h2><p class="descricao">' + esc(c.descricao) + "</p></section>";
+    html += '<section class="cartao"><h2>Histórico</h2><ol class="linha-tempo">' + c.historico.map(function (h) {
+      return "<li><div class=\"tl-quando\">" + formatarData(h.dataHora) + '</div><div class="tl-acao">' + esc(h.acao) + '</div>' +
+        '<div class="suave pequeno">por ' + esc(buscarUsuario(h.usuarioId).nome) + "</div>" +
+        (h.observacao ? '<div class="tl-obs">' + esc(h.observacao) + "</div>" : "") + "</li>";
+    }).join("") + "</ol></section></div>";
+
+    html += '<aside><section class="cartao"><h2>Detalhes</h2><dl class="dados">' +
+      "<dt>Solicitante</dt><dd>" + esc(buscarUsuario(c.solicitanteId).nome) + "</dd>" +
+      "<dt>Responsável</dt><dd>" + responsavel + "</dd>" +
+      "<dt>Aberto em</dt><dd>" + formatarData(c.criadoEm) + "</dd>" +
+      "<dt>Atualizado em</dt><dd>" + formatarData(c.atualizadoEm) + "</dd></dl></section>";
+
+    if (usuario.perfil === "tecnico") {
+      html += '<section class="cartao"><h2>Atendimento</h2>' +
+        '<div class="bloco-acao"><form class="formulario" data-acao="atribuir" data-id="' + c.id + '">' +
+        '<div class="campo" style="margin:0"><label for="resp">Técnico responsável</label><select id="resp" name="responsavelId" required><option value="">Selecione…</option>' +
+        tecnicos.map(function (t) { return '<option value="' + t.id + '"' + (t.id === c.responsavelId ? " selected" : "") + ">" + esc(t.nome) + "</option>"; }).join("") +
+        '</select></div><button type="submit" class="btn btn-secundario">Salvar responsável</button></form></div>';
+      if (proximo) {
+        html += '<div class="bloco-acao"><p class="suave pequeno" style="margin:0 0 10px">Próxima etapa: <strong>' + esc(proximo) + "</strong></p>" +
+          '<form class="formulario" data-acao="avancar" data-id="' + c.id + '">' +
+          '<div class="campo" style="margin:0"><label for="obs">Observação (opcional)</label><textarea id="obs" name="observacao" rows="3" placeholder="O que foi feito?"></textarea></div>' +
+          '<button type="submit" class="btn btn-primario">Avançar para ' + esc(proximo) + "</button></form></div>";
+      } else {
+        html += '<div class="bloco-acao fechado-info">' + ico("check") + "<span>Chamado fechado. Nenhuma ação pendente.</span></div>";
+      }
+      html += "</section>";
+    }
+    return html + "</aside></div>";
+  }
+
+  function telaPainel(usuario) {
+    const visiveis = usuario.perfil === "solicitante" ? banco.chamados.filter(function (c) { return c.solicitanteId === usuario.id; }) : banco.chamados;
+    const contagem = {};
+    STATUS.forEach(function (s) { contagem[s] = 0; });
+    visiveis.forEach(function (c) { contagem[c.status]++; });
+    const total = visiveis.length;
+    const urgentes = visiveis.filter(function (c) {
+      return c.prioridade === "Urgente" && (c.status === "Aberto" || c.status === "Em atendimento");
+    }).sort(function (a, b) { return b.id - a.id; });
+
+    let html = '<div class="pagina-cab"><div><h1>Painel</h1><p class="suave" style="margin:4px 0 0">Visão geral de ' +
+      (usuario.perfil === "solicitante" ? "seus chamados" : "todos os chamados") + " · " + total + " no total</p></div></div>";
+
+    html += '<div class="kpis">' + STATUS.map(function (s) {
+      return '<div class="kpi"><div class="kpi-rotulo">' + badgeStatus(s) + '</div><div class="kpi-valor">' + contagem[s] + "</div></div>";
+    }).join("") + "</div>";
+
+    html += '<section class="cartao"><h2>Distribuição por status</h2>' + STATUS.map(function (s) {
+      const pct = total ? (contagem[s] * 100 / total) : 0;
+      return '<div class="distribuicao"><span class="status"><span class="dot st-' + classe(s) + '"></span>' + s + '</span>' +
+        '<div class="trilho"><div class="barra st-' + classe(s) + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+        '<span class="valor">' + contagem[s] + "</span></div>";
+    }).join("") + "</section>";
+
+    html += '<section class="cartao"><h2>Urgentes em andamento</h2>';
+    if (urgentes.length) {
+      html += '<div class="tabela-rolagem"><table><thead><tr><th>Nº</th><th>Título</th><th>Status</th></tr></thead><tbody>' +
+        urgentes.map(function (c) {
+          return '<tr><td class="num suave">#' + c.id + '</td><td><a class="titulo-chamado" href="#/chamados/' + c.id + '">' + esc(c.titulo) +
+            "</a></td><td>" + badgeStatus(c.status) + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    } else {
+      html += '<p class="suave" style="margin:0">Nenhum chamado urgente em andamento.</p>';
+    }
+    return html + "</section>";
+  }
+
+  // Verifica se o usuário aparece em algum chamado (como solicitante ou responsável) ou no histórico.
+  function usuarioTemVinculos(id) {
+    return banco.chamados.some(function (c) {
+      return c.solicitanteId === id || c.responsavelId === id ||
+        c.historico.some(function (h) { return h.usuarioId === id; });
+    });
+  }
+
+  // Tela para técnicos cadastrarem novos solicitantes e técnicos, com a lista de usuários.
+  function telaUsuarios(usuario) {
+    if (usuario.perfil !== "tecnico") return telaErro(403);  // só técnicos acessam
+    const lista = banco.usuarios.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR"); });
+
+    let html = '<div class="pagina-cab"><div><h1>Usuários</h1><p class="suave" style="margin:4px 0 0">Cadastre novos solicitantes e técnicos.</p></div></div>';
+    html += '<section class="cartao" style="max-width:680px"><h2>Novo usuário</h2>' +
+      '<form class="formulario" data-acao="novo-usuario">' +
+      '<div class="campo"><label for="nu-nome">Nome completo</label><input id="nu-nome" type="text" name="nome" required></div>' +
+      '<div class="campo"><label for="nu-usuario">Usuário</label><input id="nu-usuario" type="text" name="usuario" required autocomplete="off"></div>' +
+      '<div class="campo"><label for="nu-senha">Senha inicial</label><input id="nu-senha" type="password" name="senha" required minlength="6" autocomplete="new-password">' +
+      '<span class="ajuda">Mínimo de 6 caracteres. Oriente a pessoa a trocá-la no primeiro acesso.</span></div>' +
+      '<div class="campo"><label for="nu-perfil">Perfil</label><select id="nu-perfil" name="perfil" required>' +
+      '<option value="solicitante">Solicitante (abre chamados)</option><option value="tecnico">Técnico (atende chamados)</option></select></div>' +
+      '<div class="acoes-form"><button type="submit" class="btn btn-primario">Cadastrar usuário</button></div></form></section>';
+
+    html += '<div class="tabela-caixa"><div class="tabela-rolagem"><table><thead><tr>' +
+      "<th>Nome</th><th>Usuário</th><th>Perfil</th><th>Chamados</th><th>Ações</th></tr></thead><tbody>" + lista.map(function (u) {
+        const total = u.perfil === "solicitante"
+          ? banco.chamados.filter(function (c) { return c.solicitanteId === u.id; }).length
+          : banco.chamados.filter(function (c) { return c.responsavelId === u.id; }).length;
+        const rotulo = u.perfil === "solicitante" ? "abertos" : "atribuídos";
+        let acao;
+        if (u.id === usuario.id) {
+          acao = '<span class="suave pequeno">Você</span>';  // não pode excluir a própria conta
+        } else if (usuarioTemVinculos(u.id)) {
+          acao = '<button type="button" class="btn btn-texto" disabled title="Usuário com chamados ou histórico vinculados">Excluir</button>';
+        } else {
+          acao = '<form data-acao="excluir-usuario" data-id="' + u.id + '" style="margin:0">' +
+            '<button type="submit" class="btn btn-texto" style="color:var(--perigo)">Excluir</button></form>';
+        }
+        return "<tr><td>" + esc(u.nome) + '</td><td class="suave">' + esc(u.usuario) + "</td><td>" + PERFIS[u.perfil] +
+          '</td><td class="num">' + total + ' <span class="suave pequeno">' + rotulo + "</span></td><td>" + acao + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+    return html;
+  }
+
+  function telaErro(codigo) {
+    const texto = codigo === 403 ? "Você não tem permissão para acessar esta página." : "Não encontramos o que você procurou.";
+    return '<div class="tabela-caixa vazio">' + ico("alert") + "<div><strong>Erro " + codigo + "</strong></div>" +
+      '<div class="suave pequeno" style="margin-bottom:14px">' + texto + '</div><a class="btn btn-primario" href="#/chamados">Voltar aos chamados</a></div>';
+  }
+
+  /* ---------- Roteamento e renderização ---------- */
+  function render() {
+    const usuario = usuarioAtual();
+    const partes = location.hash.replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean);
+    const query = new URLSearchParams(location.hash.split("?")[1] || "");
+    const publicas = ["login", "cadastro"];
+    const raiz = document.getElementById("raiz");
+
+    if (!usuario && !publicas.includes(partes[0])) {
+      notificar("Faça login para continuar.", "aviso");
+      ir("#/login");
+      return;
+    }
+    if (usuario && publicas.includes(partes[0])) { ir("#/chamados"); return; }
+
+    if (!usuario) {
+      raiz.innerHTML = layoutAuth(partes[0] === "cadastro" ? telaCadastro() : telaLogin());
+      return;
+    }
+
+    const secao = partes[0] || "chamados";
+    let corpo, ativo = secao;
+    if (secao === "chamados") {
+      if (partes[1] === "novo") {
+        ativo = "novo";
+        corpo = usuario.perfil === "solicitante" ? telaNovo() : telaErro(403);
+      } else if (partes[1]) {
+        corpo = telaDetalhe(usuario, Number(partes[1]));
+      } else {
+        corpo = telaLista(usuario, query);
+      }
+    } else if (secao === "painel") {
+      corpo = telaPainel(usuario);
+    } else if (secao === "usuarios") {
+      ativo = "usuarios";
+      corpo = telaUsuarios(usuario);
+    } else {
+      ativo = "";
+      corpo = telaErro(404);
+    }
+    raiz.innerHTML = layoutApp(usuario, ativo, corpo);
+  }
+
+  /* ---------- Ações dos formulários ---------- */
+  async function acaoLogin(f) {
+    const usuario = f.get("usuario").trim();
+    const alvo = banco.usuarios.find(function (u) { return u.usuario === usuario; });
+    if (!alvo || (await hashSenha(f.get("senha"), alvo.sal)) !== alvo.senhaHash) {
+      notificar("Usuário ou senha inválidos.", "erro");
+      render();
+      return;
+    }
+    localStorage.setItem(CH_SESSAO, String(alvo.id));
+    notificar("Bem-vindo, " + alvo.nome.split(" ")[0] + "!", "sucesso");
+    ir("#/chamados");
+  }
+
+  async function acaoCadastro(f) {
+    const nome = f.get("nome").trim(), usuario = f.get("usuario").trim(), senha = f.get("senha");
+    if (!nome || !usuario || senha.length < 6) { notificar("Preencha os campos. A senha precisa de 6 caracteres.", "erro"); render(); return; }
+    if (banco.usuarios.some(function (u) { return u.usuario === usuario; })) { notificar("Esse usuário já está em uso.", "erro"); render(); return; }
+    const sal = gerarSal();
+    banco.usuarios.push({ id: banco.proximoUsuario++, nome: nome, usuario: usuario, sal: sal, senhaHash: await hashSenha(senha, sal), perfil: "solicitante" });
+    salvar();
+    notificar("Conta criada. Agora faça login.", "sucesso");
+    ir("#/login");
+  }
+
+  // Cadastra um novo usuário (solicitante ou técnico); somente técnicos podem fazer isso.
+  async function acaoNovoUsuario(f, usuario) {
+    const nome = f.get("nome").trim(), login = f.get("usuario").trim(), senha = f.get("senha"), perfil = f.get("perfil");
+    if (usuario.perfil !== "tecnico" || !nome || !login || senha.length < 6 || !PERFIS[perfil]) {
+      notificar("Preencha os campos. A senha precisa de 6 caracteres.", "erro");
+      render();
+      return;
+    }
+    if (banco.usuarios.some(function (u) { return u.usuario === login; })) {
+      notificar("Esse nome de usuário já está em uso.", "erro");
+      render();
+      return;
+    }
+    const sal = gerarSal();
+    banco.usuarios.push({ id: banco.proximoUsuario++, nome: nome, usuario: login, sal: sal, senhaHash: await hashSenha(senha, sal), perfil: perfil });
+    salvar();
+    notificar("Usuário " + login + " cadastrado como " + PERFIS[perfil] + ".", "sucesso");
+    render();
+  }
+
+  // Exclui um usuário sem vínculos; técnicos não podem excluir a própria conta.
+  function acaoExcluirUsuario(form, usuario) {
+    const alvo = buscarUsuario(Number(form.dataset.id));
+    if (usuario.perfil !== "tecnico" || !alvo || alvo.id === usuario.id || usuarioTemVinculos(alvo.id)) {
+      notificar("Não é possível excluir este usuário.", "erro");
+      render();
+      return;
+    }
+    banco.usuarios = banco.usuarios.filter(function (u) { return u.id !== alvo.id; });
+    salvar();
+    notificar("Usuário " + alvo.usuario + " excluído.", "sucesso");
+    render();
+  }
+
+  function acaoSair() {
+    localStorage.removeItem(CH_SESSAO);
+    notificar("Você saiu do sistema.", "sucesso");
+    ir("#/login");
+  }
+
+  function acaoNovo(f, usuario) {
+    const titulo = f.get("titulo").trim(), descricao = f.get("descricao").trim(), prioridade = f.get("prioridade");
+    if (usuario.perfil !== "solicitante" || !titulo || !descricao || !PRIORIDADES.includes(prioridade)) {
+      notificar("Preencha título, descrição e prioridade.", "erro");
+      render();
+      return;
+    }
+    const chamado = criarChamado(usuario.id, titulo, descricao, prioridade);
+    salvar();
+    notificar("Chamado #" + chamado.id + " aberto.", "sucesso");
+    ir("#/chamados/" + chamado.id);
+  }
+
+  function acaoAtribuir(form, f, usuario) {
+    const chamado = buscarChamado(Number(form.dataset.id));
+    const tecnico = buscarUsuario(Number(f.get("responsavelId")));
+    if (usuario.perfil !== "tecnico" || !chamado || !tecnico || tecnico.perfil !== "tecnico") {
+      notificar("Escolha um técnico válido.", "erro");
+      render();
+      return;
+    }
+    chamado.responsavelId = tecnico.id;
+    registrar(chamado, usuario.id, "Responsável atribuído: " + tecnico.nome);
+    salvar();
+    notificar(tecnico.nome + " foi atribuído ao chamado.", "sucesso");
+    render();
+  }
+
+  function acaoAvancar(form, f, usuario) {
+    const chamado = buscarChamado(Number(form.dataset.id));
+    if (usuario.perfil !== "tecnico" || !chamado) { render(); return; }
+    const posicao = STATUS.indexOf(chamado.status);
+    if (posicao === STATUS.length - 1) { notificar("Este chamado já está fechado.", "aviso"); render(); return; }
+    const anterior = chamado.status, proximo = STATUS[posicao + 1];
+    chamado.status = proximo;
+    registrar(chamado, usuario.id, "Status: " + anterior + " para " + proximo, (f.get("observacao") || "").trim());
+    salvar();
+    notificar("Status atualizado para " + proximo + ".", "sucesso");
+    render();
+  }
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener("submit", function (evento) {
+    const form = evento.target;
+    evento.preventDefault();
+    const acao = form.dataset.acao;
+    const f = new FormData(form);
+    const usuario = usuarioAtual();
+
+    // Pede confirmação antes de avançar o status, pois a ação é registrada no histórico.
+    if (acao === "avancar") {
+      const c = buscarChamado(Number(form.dataset.id));
+      const pos = c ? STATUS.indexOf(c.status) : -1;
+      if (c && pos < STATUS.length - 1 && !confirm("Avançar o chamado #" + c.id + " de \"" + c.status + "\" para \"" + STATUS[pos + 1] + "\"?")) return;
+    }
+
+    // Pede confirmação antes de excluir um usuário.
+    if (acao === "excluir-usuario") {
+      const alvo = buscarUsuario(Number(form.dataset.id));
+      if (alvo && !confirm("Excluir o usuário \"" + alvo.nome + "\"? Esta ação não pode ser desfeita.")) return;
+    }
+
+    // Desabilita o botão enquanto a ação acontece, evitando envios duplicados.
+    const botao = form.querySelector('button[type="submit"]');
+    if (botao) botao.disabled = true;
+
+    switch (acao) {
+      case "login": acaoLogin(f); break;
+      case "cadastro": acaoCadastro(f); break;
+      case "sair": acaoSair(); break;
+      case "novo": if (usuario) acaoNovo(f, usuario); break;
+      case "novo-usuario": if (usuario) acaoNovoUsuario(f, usuario); break;
+      case "excluir-usuario": if (usuario) acaoExcluirUsuario(form, usuario); break;
+      case "atribuir": if (usuario) acaoAtribuir(form, f, usuario); break;
+      case "avancar": if (usuario) acaoAvancar(form, f, usuario); break;
+      case "filtrar": {
+        const p = new URLSearchParams();
+        if (f.get("status")) p.set("status", f.get("status"));
+        if (f.get("busca")) p.set("busca", f.get("busca"));
+        const q = p.toString();
+        ir("#/chamados" + (q ? "?" + q : ""));
+        break;
+      }
+    }
+  });
+
+  window.addEventListener("hashchange", render);
+
+  // Modo claro/escuro.
+  document.getElementById("btn-modo").addEventListener("click", function () {
+    const novo = document.documentElement.dataset.modo === "escuro" ? "claro" : "escuro";
+    localStorage.setItem(CH_MODO, novo);
+    aplicarTema(novo, document.documentElement.dataset.paleta);
+  });
+
+  // Paletas (cada círculo é um botão).
+  document.querySelectorAll(".swatch").forEach(function (s) {
+    s.addEventListener("click", function () {
+      localStorage.setItem(CH_PALETA, s.dataset.p);
+      aplicarTema(document.documentElement.dataset.modo, s.dataset.p);
+    });
+  });
+
+  /* ---------- Inicialização ---------- */
+  const modoInicial = lerPreferencia(CH_MODO, ["claro", "escuro"],
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");
+  const paletaInicial = lerPreferencia(CH_PALETA, PALETAS, "indigo");
+  aplicarTema(modoInicial, paletaInicial);
+
+  iniciarBanco().then(function () {
+    if (!location.hash) location.hash = "#/chamados";
+    render();
+  });
+})();
+</script>
+</body>
+</html>
